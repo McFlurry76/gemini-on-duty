@@ -1,0 +1,13 @@
+# Data pribadi komputer pengguna (jangan pernah diunggah ke GitHub)
+pc-bridge/pairing.json
+pc-bridge/history.json
+
+# Catatan perencanaan internal
+RENCANA-BESAR.md
+RANCANGAN-TAHAP-1.md
+
+# File sementara dan bawaan sistem
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

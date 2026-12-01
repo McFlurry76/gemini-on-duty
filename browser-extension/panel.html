@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini on Duty</title>
+  <link rel="icon" type="image/png" href="icons/icon-48.png" />
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-main">
+      <h1 data-i18n="appTitle">Gemini on Duty</h1>
+      <div class="status-row">
+        <span id="connection-badge" class="status-pill status-offline" role="status" aria-live="polite">
+          Checking connection...
+        </span>
+        <span id="gemini-badge" class="status-pill status-offline" role="status" aria-live="polite">
+          Gemini tab not checked
+        </span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="lang-toggle" class="btn btn-secondary">
+        Bahasa ID
+      </button>
+      <button type="button" id="theme-toggle" class="btn btn-secondary">
+        Dark Mode
+      </button>
+      <button type="button" id="settings-toggle" class="btn btn-secondary" aria-expanded="false" aria-controls="settings-panel" data-i18n="settingsToggle">
+        Connection
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="settings-panel" class="card settings-card" hidden aria-label="Computer connection settings">
+      <h2 data-i18n="settingsHeading">Connect to Windows Program</h2>
+      <p class="helper-text" data-i18n="settingsHelper">
+        Copy the pairing code from the Gemini on Duty window and save it here once.
+      </p>
+      <form id="pairing-form" class="pairing-form">
+        <div class="field-group">
+          <label for="token-input" data-i18n="tokenLabel">Pairing Code</label>
+          <div class="input-row">
+            <input
+              id="token-input"
+              name="token"
+              type="password"
+              autocomplete="off"
+              placeholder="Paste pairing code"
+              required
+            />
+            <button type="button" id="toggle-token-visibility" class="btn btn-secondary">
+              Show
+            </button>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="save-token-btn" class="btn btn-primary" data-i18n="saveTokenBtn">
+            Save and Check Connection
+          </button>
+        </div>
+        <p id="settings-feedback" class="feedback-text" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card prep-section" aria-labelledby="prep-heading">
+      <div class="section-head">
+        <h2 id="prep-heading" data-i18n="prepHeading">Chat Setup</h2>
+      </div>
+      <p class="helper-text" data-i18n="prepHelper">
+        Rules are added automatically on your first message in any new Gemini chat. Or install SKILL.md once in Gemini Skills.
+      </p>
+      <label class="toggle-row" for="auto-inject-toggle">
+        <input type="checkbox" id="auto-inject-toggle" checked />
+        <span data-i18n="autoInjectLabel">Auto-enable rules in new chats</span>
+      </label>
+      <div class="prep-actions">
+        <button type="button" id="install-skill-btn" class="btn btn-primary" data-i18n="installSkillBtn">
+          Install Skill to Gemini
+        </button>
+        <button type="button" id="download-skill-btn" class="btn btn-secondary" data-i18n="downloadSkillBtn">
+          Download SKILL.md
+        </button>
+      </div>
+      <div class="prep-fallback">
+        <p class="fallback-label" data-i18n="fallbackLabel">Or if using a regular chat or Gem:</p>
+        <div class="prep-actions">
+          <button type="button" id="copy-gem-btn" class="btn btn-secondary btn-compact" data-i18n="copyGemBtn">
+            Copy Gem Rules
+          </button>
+          <button type="button" id="send-opening-btn" class="btn btn-secondary btn-compact" data-i18n="sendOpeningBtn">
+            Send Opening Prompt
+          </button>
+          <button type="button" id="send-reminder-btn" class="btn btn-secondary btn-compact" data-i18n="sendReminderBtn">
+            Send Rule Reminder
+          </button>
+          <button type="button" id="copy-opening-btn" class="btn btn-secondary btn-compact" data-i18n="copyOpeningBtn">
+            Copy Manually
+          </button>
+        </div>
+      </div>
+      <p id="copy-feedback" class="feedback-text" aria-live="polite"></p>
+    </section>
+
+    <section class="card approval-section" aria-labelledby="approval-heading">
+      <div class="section-head">
+        <h2 id="approval-heading" data-i18n="approvalHeading">Approval Queue</h2>
+        <button type="button" id="sim-menu-toggle" class="btn btn-secondary btn-compact" aria-expanded="false" aria-controls="sim-drawer" data-i18n="simToggle">
+          Test Simulation
+        </button>
+      </div>
+
+      <label class="toggle-row" for="always-allow-toggle">
+        <input type="checkbox" id="always-allow-toggle" />
+        <span data-i18n="alwaysAllowLabel">Always Allow (auto-run requests)</span>
+      </label>
+      <p id="always-allow-note" class="feedback-text" aria-live="polite"></p>
+
+      <div id="sim-drawer" class="sim-drawer" hidden>
+        <p class="helper-text" data-i18n="simHelper">Pick a sample request to test the approval card against your Windows PC:</p>
+        <div class="sim-buttons">
+          <button type="button" class="btn btn-secondary" data-sim="desktop" data-i18n="simDesktopBtn">
+            Test List Desktop (Safe)
+          </button>
+          <button type="button" class="btn btn-secondary" data-sim="windows_lock" data-i18n="simWinLockBtn">
+            Test C:\Windows Lock (Caution)
+          </button>
+          <button type="button" class="btn btn-secondary" data-sim="command" data-i18n="simCommandBtn">
+            Test Windows Command (High)
+          </button>
+        </div>
+      </div>
+
+      <div id="approval-empty" class="state-box">
+        <p class="state-title" data-i18n="approvalEmptyTitle">No requests waiting for approval</p>
+        <p class="helper-text" data-i18n="approvalEmptyHelper">
+          When Gemini asks to access your computer, an approval card will appear here for you to allow or reject.
+        </p>
+      </div>
+
+      <div id="approval-loading" class="state-box" hidden>
+        <p class="state-title" data-i18n="approvalLoadingTitle">Running action on Windows...</p>
+        <p class="helper-text" data-i18n="approvalLoadingHelper">Please wait while your computer finishes processing the request.</p>
+      </div>
+
+      <div id="approval-error" class="state-box state-error" hidden role="alert">
+        <p class="state-title" data-i18n="approvalErrorTitle">Action could not be completed</p>
+        <p id="approval-error-message" class="error-detail"></p>
+        <button type="button" id="clear-error-btn" class="btn btn-secondary" data-i18n="clearErrorBtn">Dismiss</button>
+      </div>
+
+      <article id="approval-card" class="approval-card" hidden>
+        <div class="approval-meta">
+          <span id="risk-badge" class="risk-badge">Safe</span>
+          <span id="action-label" class="action-label">List folder contents</span>
+        </div>
+        <p id="approval-summary" class="approval-summary"></p>
+        <div class="approval-detail-box">
+          <p class="detail-caption" data-i18n="detailCaption">Details to be accessed:</p>
+          <pre id="approval-target" class="approval-target"></pre>
+        </div>
+        <div class="approval-buttons">
+          <button type="button" id="approve-btn" class="btn btn-primary" data-i18n="approveBtn">
+            Allow and Run
+          </button>
+          <button type="button" id="always-allow-btn" class="btn btn-secondary" data-i18n="alwaysAllowBtn">
+            Always Allow
+          </button>
+          <button type="button" id="reject-btn" class="btn btn-danger" data-i18n="rejectBtn">
+            Reject
+          </button>
+        </div>
+      </article>
+
+      <div id="result-box" class="result-box" hidden>
+        <div class="result-head">
+          <p class="result-title" data-i18n="resultTitle">Result from Windows</p>
+          <div class="result-actions">
+            <button type="button" id="resend-result-btn" class="btn btn-secondary btn-compact" data-i18n="resendResultBtn">Send Again</button>
+            <button type="button" id="copy-result-btn" class="btn btn-secondary btn-compact" data-i18n="copyResultBtn">Copy Result</button>
+          </div>
+        </div>
+        <p id="result-delivery-note" class="feedback-text" aria-live="polite"></p>
+        <pre id="result-output" class="result-output"></pre>
+      </div>
+    </section>
+
+    <section class="card history-section" aria-labelledby="history-heading">
+      <div class="section-head">
+        <h2 id="history-heading" data-i18n="historyHeading">Action History</h2>
+        <button type="button" id="refresh-history-btn" class="btn btn-secondary btn-compact" data-i18n="refreshHistoryBtn">
+          Refresh
+        </button>
+      </div>
+
+      <div id="history-loading" class="state-box" hidden>
+        <p class="helper-text" data-i18n="historyLoading">Loading history from computer...</p>
+      </div>
+
+      <div id="history-error" class="state-box state-error" hidden>
+        <p id="history-error-message" class="error-detail"></p>
+      </div>
+
+      <div id="history-empty" class="state-box">
+        <p class="helper-text" data-i18n="historyEmpty">No recorded actions have been run or rejected yet.</p>
+      </div>
+
+      <ul id="history-list" class="history-list" hidden></ul>
+    </section>
+  </main>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>
