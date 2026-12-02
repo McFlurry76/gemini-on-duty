@@ -130,6 +130,9 @@
           <button type="button" class="btn btn-secondary" data-sim="command" data-i18n="simCommandBtn">
             Test Windows Command (High)
           </button>
+          <button type="button" class="btn btn-secondary" data-sim="mcp" data-i18n="simMcpBtn">
+            Test MCP Tool (Caution)
+          </button>
         </div>
       </div>
 
@@ -187,6 +190,34 @@
       </div>
     </section>
 
+    <section class="card mcp-section" aria-labelledby="mcp-heading">
+      <div class="section-head">
+        <h2 id="mcp-heading" data-i18n="mcpHeading">MCP Tools</h2>
+        <button type="button" id="reload-mcp-btn" class="btn btn-secondary btn-compact" data-i18n="mcpReloadBtn">
+          Reload MCP
+        </button>
+      </div>
+      <p class="helper-text" data-i18n="mcpHelper">
+        Choose which MCP servers from pc-bridge/mcp-servers.json to include in Gemini chats.
+      </p>
+
+      <div id="mcp-loading" class="state-box" hidden>
+        <p class="helper-text" data-i18n="mcpLoading">Loading MCP servers from Windows...</p>
+      </div>
+
+      <div id="mcp-error" class="state-box state-error" hidden>
+        <p id="mcp-error-message" class="error-detail"></p>
+      </div>
+
+      <div id="mcp-empty" class="state-box">
+        <p class="helper-text" data-i18n="mcpEmpty">
+          No MCP servers configured yet. Add entries to pc-bridge/mcp-servers.json and click Reload MCP.
+        </p>
+      </div>
+
+      <ul id="mcp-list" class="mcp-list" hidden></ul>
+    </section>
+
     <section class="card history-section" aria-labelledby="history-heading">
       <div class="section-head">
         <h2 id="history-heading" data-i18n="historyHeading">Action History</h2>
@@ -211,6 +242,7 @@
     </section>
   </main>
 
+  <script src="content/gemini-parser.js"></script>
   <script type="module" src="panel.js"></script>
 </body>
 </html>

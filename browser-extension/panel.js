@@ -1,5 +1,5 @@
 import { TRANSLATIONS } from './i18n.js';
-import { PROMPTS, SKILL_MD_CONTENT } from './prompts.js';
+import { PROMPTS, SKILL_MD_CONTENT, buildPromptWithMcp } from './prompts.js';
 
 const state = {
   lang: 'en',
@@ -10,6 +10,8 @@ const state = {
   pendingRequest: null,
   lastGeminiReplyText: '',
   historyItems: [],
+  mcpServers: [],
+  enabledMcpServers: {},
 };
 
 const els = {
@@ -54,6 +56,12 @@ const els = {
   resultOutput: document.getElementById('result-output'),
   resendResultBtn: document.getElementById('resend-result-btn'),
   copyResultBtn: document.getElementById('copy-result-btn'),
+  reloadMcpBtn: document.getElementById('reload-mcp-btn'),
+  mcpLoading: document.getElementById('mcp-loading'),
+  mcpError: document.getElementById('mcp-error'),
+  mcpErrorMessage: document.getElementById('mcp-error-message'),
+  mcpEmpty: document.getElementById('mcp-empty'),
+  mcpList: document.getElementById('mcp-list'),
   refreshHistoryBtn: document.getElementById('refresh-history-btn'),
   historyLoading: document.getElementById('history-loading'),
   historyError: document.getElementById('history-error'),
@@ -99,6 +107,17 @@ function getSimulation(key) {
         alasan: dict.simCommandReason,
       },
     },
+    mcp: {
+      aksi: 'mcp_tool',
+      ringkasan: dict.simMcpSummary,
+      risiko: 'sedang',
+      isSimulation: true,
+      data: {
+        server: 'mock',
+        tool: 'say_hello',
+        arguments: { name: 'Gemini' },
+      },
+    },
   };
   return map[key] || null;
 }
@@ -110,7 +129,13 @@ async function storageGet(keys) {
   const out = {};
   for (const key of keys) {
     const val = localStorage.getItem(`gemini_pc_${key}`);
-    if (val !== null) out[key] = val;
+    if (val !== null) {
+      try {
+        out[key] = JSON.parse(val);
+      } catch {
+        out[key] = val;
+      }
+    }
   }
   return out;
 }
@@ -120,7 +145,7 @@ async function storageSet(values) {
     return chrome.storage.local.set(values);
   }
   for (const [k, v] of Object.entries(values)) {
-    localStorage.setItem(`gemini_pc_${k}`, v);
+    localStorage.setItem(`gemini_pc_${k}`, typeof v === 'string' ? v : JSON.stringify(v));
   }
 }
 
@@ -213,6 +238,9 @@ function applyLanguage(lang) {
   if (state.pendingRequest) {
     renderPendingRequest(state.pendingRequest);
   }
+  if (state.mcpServers.length > 0) {
+    renderMcpServers(state.mcpServers);
+  }
   if (state.historyItems.length > 0) {
     renderHistory(state.historyItems);
   }
@@ -237,6 +265,11 @@ function formatTargetDetails(req) {
   }
   if (req.aksi === 'jalankan_perintah') {
     return `Command: ${d.perintah || '-'}\nReason: ${d.alasan || '-'}`;
+  }
+  if (req.aksi === 'mcp_tool') {
+    const argsText = d.arguments ? JSON.stringify(d.arguments, null, 2) : '{}';
+    const isId = state.lang === 'id';
+    return `${isId ? 'Server' : 'Server'}: ${d.server || '-'}\n${isId ? 'Alat' : 'Tool'}: ${d.tool || '-'}\n${isId ? 'Parameter' : 'Arguments'}: ${argsText}`;
   }
   return JSON.stringify(d, null, 2);
 }
@@ -297,7 +330,9 @@ function renderHistory(items) {
     head.className = 'history-item-head';
 
     const title = document.createElement('strong');
-    title.textContent = dict.actions[item.aksi] || item.aksi;
+    title.textContent = item.aksi?.startsWith('mcp:')
+      ? `MCP: ${item.aksi.slice(4)}`
+      : dict.actions[item.aksi] || item.aksi;
 
     const status = document.createElement('span');
     const st = item.status === 'berhasil' || item.status === 'ditolak' ? item.status : 'gagal';
@@ -344,6 +379,136 @@ async function checkGeminiTabConnection() {
   }
 }
 
+function getActiveMcpServersList() {
+  return state.mcpServers
+    .filter((srv) => srv.status === 'aktif' && state.enabledMcpServers[srv.name] !== false)
+    .map((srv) => ({
+      name: srv.name,
+      tools: (srv.tools || []).map((tool) => ({
+        name: tool.name,
+        description: tool.description || '',
+        inputSchema: tool.inputSchema || {},
+      })),
+    }));
+}
+
+async function saveActiveMcpCache() {
+  const activeServers = getActiveMcpServersList();
+  await storageSet({
+    enabledMcpServers: state.enabledMcpServers,
+    activeMcpServers: activeServers,
+  });
+}
+
+function renderMcpServers(servers) {
+  state.mcpServers = servers || [];
+  els.mcpLoading.hidden = true;
+  els.mcpError.hidden = true;
+
+  if (!servers || servers.length === 0) {
+    els.mcpList.hidden = true;
+    els.mcpEmpty.hidden = false;
+    return;
+  }
+
+  const dict = t();
+  els.mcpEmpty.hidden = true;
+  els.mcpList.hidden = false;
+  els.mcpList.innerHTML = '';
+
+  for (const srv of servers) {
+    const li = document.createElement('li');
+    li.className = 'mcp-item';
+
+    const head = document.createElement('div');
+    head.className = 'mcp-item-head';
+
+    const title = document.createElement('strong');
+    title.textContent = srv.name;
+
+    const badges = document.createElement('div');
+    badges.className = 'mcp-badges';
+
+    const status = document.createElement('span');
+    const statusClass =
+      srv.status === 'aktif' ? 'status-berhasil' : srv.status === 'gagal' ? 'status-gagal' : 'status-ditolak';
+    status.className = `history-status ${statusClass}`;
+    status.textContent =
+      srv.status === 'aktif'
+        ? dict.mcpStatusActive
+        : srv.status === 'gagal'
+          ? dict.mcpStatusFailed
+          : dict.mcpStatusInactive;
+
+    const count = document.createElement('span');
+    count.className = 'mcp-count';
+    count.textContent = dict.mcpToolsCount((srv.tools || []).length);
+
+    badges.append(status, count);
+    head.append(title, badges);
+    li.appendChild(head);
+
+    if (srv.error) {
+      const errText = document.createElement('p');
+      errText.className = 'mcp-error-text';
+      errText.textContent = srv.error;
+      li.appendChild(errText);
+    }
+
+    if (srv.tools && srv.tools.length > 0) {
+      const toolsPreview = document.createElement('p');
+      toolsPreview.className = 'mcp-tools-list';
+      const names = srv.tools.slice(0, 8).map((tool) => tool.name);
+      const more = srv.tools.length > 8 ? ` (+${srv.tools.length - 8})` : '';
+      toolsPreview.textContent = names.join(', ') + more;
+      li.appendChild(toolsPreview);
+    }
+
+    if (srv.status === 'aktif') {
+      if (state.enabledMcpServers[srv.name] === undefined) {
+        state.enabledMcpServers[srv.name] = true;
+      }
+      const label = document.createElement('label');
+      label.className = 'mcp-check-row';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = state.enabledMcpServers[srv.name] !== false;
+      checkbox.addEventListener('change', async () => {
+        state.enabledMcpServers[srv.name] = checkbox.checked;
+        await saveActiveMcpCache();
+      });
+
+      const span = document.createElement('span');
+      span.textContent = dict.mcpIncludeLabel;
+
+      label.append(checkbox, span);
+      li.appendChild(label);
+    }
+
+    els.mcpList.appendChild(li);
+  }
+}
+
+async function loadMcpServers(reload = false) {
+  const dict = t();
+  els.mcpLoading.hidden = false;
+  els.mcpError.hidden = true;
+  els.mcpEmpty.hidden = true;
+
+  try {
+    const data = await callBridge(reload ? '/mcp/reload' : '/mcp/servers', reload ? 'POST' : 'GET');
+    renderMcpServers(data.servers || []);
+    await saveActiveMcpCache();
+  } catch (err) {
+    els.mcpLoading.hidden = true;
+    els.mcpList.hidden = true;
+    els.mcpEmpty.hidden = true;
+    els.mcpError.hidden = false;
+    els.mcpErrorMessage.textContent = err.message || dict.mcpOffline;
+  }
+}
+
 async function checkConnectionAndLoadHistory() {
   const dict = t();
   await checkGeminiTabConnection();
@@ -356,6 +521,11 @@ async function checkConnectionAndLoadHistory() {
       els.historyEmpty.hidden = true;
       els.historyError.hidden = false;
       els.historyErrorMessage.textContent = dict.historyNeedToken;
+      els.mcpLoading.hidden = true;
+      els.mcpList.hidden = true;
+      els.mcpEmpty.hidden = true;
+      els.mcpError.hidden = false;
+      els.mcpErrorMessage.textContent = dict.mcpNeedToken;
       return;
     }
 
@@ -364,6 +534,7 @@ async function checkConnectionAndLoadHistory() {
     const historyData = await callBridge('/history', 'GET');
     setStatusBadge(els.connectionBadge, true, dict.connOnline);
     renderHistory(historyData.items || []);
+    await loadMcpServers(false);
   } catch (err) {
     setStatusBadge(els.connectionBadge, false, dict.connOffline);
     els.historyLoading.hidden = true;
@@ -371,6 +542,11 @@ async function checkConnectionAndLoadHistory() {
     els.historyEmpty.hidden = true;
     els.historyError.hidden = false;
     els.historyErrorMessage.textContent = err.message || dict.historyOffline;
+    els.mcpLoading.hidden = true;
+    els.mcpList.hidden = true;
+    els.mcpEmpty.hidden = true;
+    els.mcpError.hidden = false;
+    els.mcpErrorMessage.textContent = err.message || dict.mcpOffline;
   }
 }
 
@@ -497,9 +673,10 @@ function bindEvents() {
       els.copyFeedback.textContent = dict.previewNoExtension;
       return;
     }
+    const skillText = buildPromptWithMcp(SKILL_MD_CONTENT, getActiveMcpServersList(), state.lang);
     const res = await chrome.runtime.sendMessage({
       type: 'INJECT_SKILL_TO_GEMINI',
-      content: SKILL_MD_CONTENT,
+      content: skillText,
       filename: 'SKILL.md',
     });
     if (res?.ok) {
@@ -512,7 +689,8 @@ function bindEvents() {
   });
 
   els.downloadSkillBtn.addEventListener('click', () => {
-    const blob = new Blob([SKILL_MD_CONTENT], { type: 'text/markdown;charset=utf-8' });
+    const skillText = buildPromptWithMcp(SKILL_MD_CONTENT, getActiveMcpServersList(), state.lang);
+    const blob = new Blob([skillText], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -526,16 +704,25 @@ function bindEvents() {
   });
 
   els.copyGemBtn.addEventListener('click', () =>
-    copyText(getPrompts().gemInstructions, t().gemRulesLabel)
+    copyText(
+      buildPromptWithMcp(getPrompts().gemInstructions, getActiveMcpServersList(), state.lang),
+      t().gemRulesLabel
+    )
   );
   els.sendOpeningBtn.addEventListener('click', () =>
-    handleSendPromptToGemini(getPrompts().openingPrompt, t().openingPromptLabel)
+    handleSendPromptToGemini(
+      buildPromptWithMcp(getPrompts().openingPrompt, getActiveMcpServersList(), state.lang),
+      t().openingPromptLabel
+    )
   );
   els.sendReminderBtn.addEventListener('click', () =>
     handleSendPromptToGemini(getPrompts().reminderPrompt, t().reminderLabel)
   );
   els.copyOpeningBtn.addEventListener('click', () =>
-    copyText(getPrompts().openingPrompt, t().openingPromptLabel)
+    copyText(
+      buildPromptWithMcp(getPrompts().openingPrompt, getActiveMcpServersList(), state.lang),
+      t().openingPromptLabel
+    )
   );
 
   els.simMenuToggle.addEventListener('click', () => {
@@ -552,6 +739,13 @@ function bindEvents() {
     els.resultBox.hidden = true;
     renderPendingRequest(sim);
   });
+
+  function getActionReplyName(req) {
+    if (req?.aksi === 'mcp_tool') {
+      return `mcp_tool (${req.data?.server || '-'}/${req.data?.tool || '-'})`;
+    }
+    return req?.aksi || 'action';
+  }
 
   let isExecutingRequest = false;
 
@@ -579,7 +773,7 @@ function bindEvents() {
         els.resultDeliveryNote.className = 'feedback-text';
         els.resultDeliveryNote.textContent = dict.simResultNote;
       } else {
-        await deliverReplyToGemini(dict.replySuccess(req.aksi, resultText));
+        await deliverReplyToGemini(dict.replySuccess(getActionReplyName(req), resultText));
       }
 
       await checkConnectionAndLoadHistory();
@@ -589,7 +783,7 @@ function bindEvents() {
       showApprovalState('error');
 
       if (!req.isSimulation) {
-        const errReply = dict.replyError(req.aksi, err.message);
+        const errReply = dict.replyError(getActionReplyName(req), err.message);
         state.lastGeminiReplyText = errReply;
         await sendToGeminiTab(errReply);
       }
@@ -676,6 +870,7 @@ function bindEvents() {
     await copyText(els.resultOutput.textContent, t().resultLabel, els.resultDeliveryNote);
   });
 
+  els.reloadMcpBtn.addEventListener('click', () => loadMcpServers(true));
   els.refreshHistoryBtn.addEventListener('click', checkConnectionAndLoadHistory);
 
   if (isExtensionContext) {
@@ -696,7 +891,18 @@ function bindEvents() {
 }
 
 async function init() {
-  const saved = await storageGet(['lang', 'autoInject', 'alwaysAllow', 'token', 'theme', 'pendingAction']);
+  const saved = await storageGet([
+    'lang',
+    'autoInject',
+    'alwaysAllow',
+    'enabledMcpServers',
+    'token',
+    'theme',
+    'pendingAction',
+  ]);
+  if (saved.enabledMcpServers && typeof saved.enabledMcpServers === 'object') {
+    state.enabledMcpServers = saved.enabledMcpServers;
+  }
   applyTheme(saved.theme || 'light');
   applyLanguage(saved.lang || 'en');
 

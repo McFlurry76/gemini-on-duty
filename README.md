@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.2.0-1E40AF?style=for-the-badge" alt="Version 0.2.0">
+  <img src="https://img.shields.io/badge/version-0.3.0-1E40AF?style=for-the-badge" alt="Version 0.3.0">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 18 or newer">
   <img src="https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Manifest V3">
@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Brave-supported-FB542B?style=flat-square&logo=brave&logoColor=white" alt="Brave">
   <img src="https://img.shields.io/badge/Edge-supported-0078D7?style=flat-square&logo=microsoftedge&logoColor=white" alt="Microsoft Edge">
   <img src="https://img.shields.io/badge/Gemini-Web-8E75B2?style=flat-square&logo=googlegemini&logoColor=white" alt="Gemini Web">
+  <img src="https://img.shields.io/badge/MCP-supported-0F766E?style=flat-square" alt="MCP Supported">
   <img src="https://img.shields.io/badge/every%20action-needs%20your%20approval-15803D?style=flat-square" alt="Every action needs your approval">
   <img src="https://img.shields.io/badge/runs-100%25%20locally-1A1C1E?style=flat-square" alt="Runs locally">
   <img src="https://img.shields.io/badge/language-English%20%7C%20Indonesia-D97706?style=flat-square" alt="English and Indonesian">
@@ -77,12 +78,12 @@ Gemini in the browser cannot see your files. Without this tool you copy text out
 | **What it is** | A small browser extension plus a local helper | A full desktop app and CLI built around AI agents |
 | **Where you work** | Inside the normal gemini.google.com chat | Inside the Antigravity app or terminal |
 | **What you install** | One extension and Node.js | The Antigravity app or CLI |
-| **What it can do on your PC** | Five fixed actions: list a folder, read a file, write a file, open an app, run a command | Much more: edit whole projects, run builds and tests, use the browser, work with several agents |
-| **Best for** | Everyday tasks and quick questions about your own files | Software projects and bigger multi-step jobs |
+| **What it can do on your PC** | Five built-in actions (list folder, read/write file, open app, run command) plus local MCP servers | Much more: edit whole projects, run builds and tests, use the browser, work with several agents |
+| **Best for** | Everyday tasks, quick file jobs and calling local MCP tools from Gemini Web | Software projects and bigger multi-step jobs |
 | **Approvals** | A card for every action, plus an optional Always Allow | Permission modes from review-everything to run-freely, with allow, ask and deny rules |
 | **Safety net** | Locked system folders and blocked dangerous commands | Terminal sandbox and configurable permission presets |
 | **Setup effort** | Low. Load the extension, start the `.bat` | Higher, because it is a complete platform |
-| **Customizing** | Edit the small codebase | Skills, rules, plugins, hooks and MCP servers |
+| **Customizing** | Add local MCP servers in `mcp-servers.json`, or edit the small codebase | Skills, rules, plugins, hooks and MCP servers |
 | **Platforms** | Windows with Brave or Edge | Check the Antigravity site for what it supports |
 
 ### How to choose
@@ -119,10 +120,10 @@ The same pattern works for FFmpeg (video), ImageMagick (images), Pandoc and Libr
 
 **What to keep in mind**
 
-- Each command stops after **30 seconds**. For a long render, ask Gemini to start it in the background and check on it later.
+- Each command stops after **30 seconds** (MCP tool calls wait up to **60 seconds**). For a long render, ask Gemini to start it in the background and check on it later.
 - The app has to be installed on your PC already.
-- Gemini on Duty does not speak MCP directly. If you already run a tool that you can start from a command, Gemini can call it with a **Run a Windows command** card.
-- The apps in the picture are examples of what fits. None of them has been tested with Gemini on Duty yet.
+- Local MCP servers (stdio) are supported directly through `pc-bridge/mcp-servers.json`.
+- The apps in the picture are examples of what fits. Built-in mock MCP tests passed, while external desktop apps like Blender and FFmpeg have not been tested end-to-end with Gemini on Duty yet.
 
 ---
 
@@ -134,7 +135,21 @@ The same pattern works for FFmpeg (video), ImageMagick (images), Pandoc and Libr
 | Read a text file | "Read notes.txt in Documents" | Safe |
 | Create or edit a text file | "Save a shopping list to the Desktop" | Caution |
 | Open an app or file | "Open Notepad" | Caution |
+| Run an MCP tool | "Use the enabled MCP server to create a 3D object" | Caution |
 | Run a Windows command | "Show my PC specs" | High Risk |
+
+---
+
+## Using Local MCP Servers (Optional)
+
+You can connect any local stdio MCP server (such as filesystem, Blender MCP, or your own tools) directly to Gemini on Duty without installing extra packages.
+
+1. Copy [`pc-bridge/mcp-servers.example.json`](pc-bridge/mcp-servers.example.json) to `pc-bridge/mcp-servers.json`.
+2. Add your servers under `"mcpServers"` using the standard format (`command`, `args`, optional `env` and `cwd`). Remove `"enabled": false` or set `"enabled": true` for servers you want active.
+3. In the side panel under **MCP Tools**, click **Reload MCP**.
+4. Tick **Use in Gemini chat** on the servers you want in your next chat. Only checked servers are included in the rules so the chat prompt stays short.
+
+`pc-bridge/mcp-servers.json` is listed in `.gitignore` so your private paths or tokens are never uploaded to GitHub.
 
 ---
 

@@ -1,3 +1,10 @@
+export function buildPromptWithMcp(baseText, activeServers, lang = 'en') {
+  const mcpSection = globalThis.GeminiPcParser?.buildMcpRulesText
+    ? globalThis.GeminiPcParser.buildMcpRulesText(activeServers, lang)
+    : '';
+  return `${baseText}${mcpSection}`;
+}
+
 export const SKILL_MD_CONTENT = `---
 name: gemini-on-duty
 description: Connect Gemini Web to the user's Windows PC through the Gemini on Duty browser extension with explicit approval cards for every action.
@@ -99,7 +106,7 @@ Rules you must follow:
 
 If the user is just chatting normally, reply without a gemini-pc block. If you understand all the rules above, reply briefly: "Ready, I am connected to the Windows PC rules. What would you like to do?"`,
 
-    reminderPrompt: `Windows PC rules reminder: submit at most ONE action per reply inside a \`\`\`gemini-pc ... \`\`\` block using one of (lihat_folder, baca_file, tulis_file, buka_aplikasi, jalankan_perintah), include a short ringkasan and risiko (rendah, sedang, or tinggi), then wait for the result from the computer before continuing.`,
+    reminderPrompt: `Windows PC rules reminder: submit at most ONE action per reply inside a \`\`\`gemini-pc ... \`\`\` block using one of (lihat_folder, baca_file, tulis_file, buka_aplikasi, jalankan_perintah, mcp_tool), include a short ringkasan and risiko (rendah, sedang, or tinggi), then wait for the result from the computer before continuing.`,
   },
   id: {
     gemInstructions: `Kamu adalah asisten yang terhubung ke komputer Windows milik pengguna melalui alat pendamping di browser.
@@ -166,6 +173,6 @@ Jika pengguna hanya mengajak mengobrol biasa dan tidak butuh akses ke komputer, 
 
 Jika kamu sudah paham semua aturan di atas, jawab singkat saja: "Siap, saya sudah terhubung dengan aturan komputer Windows. Apa yang ingin Anda kerjakan?"`,
 
-    reminderPrompt: `Pengingat aturan komputer Windows: ajukan maksimal SATU aksi per balasan di dalam blok \`\`\`gemini-pc ... \`\`\` dengan salah satu aksi (lihat_folder, baca_file, tulis_file, buka_aplikasi, jalankan_perintah), sertakan ringkasan bahasa Indonesia serta risiko (rendah, sedang, atau tinggi), lalu tunggu balasan hasil dari komputer sebelum lanjut.`,
+    reminderPrompt: `Pengingat aturan komputer Windows: ajukan maksimal SATU aksi per balasan di dalam blok \`\`\`gemini-pc ... \`\`\` dengan salah satu aksi (lihat_folder, baca_file, tulis_file, buka_aplikasi, jalankan_perintah, mcp_tool), sertakan ringkasan bahasa Indonesia serta risiko (rendah, sedang, atau tinggi), lalu tunggu balasan hasil dari komputer sebelum lanjut.`,
   },
 };

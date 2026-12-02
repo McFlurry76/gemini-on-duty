@@ -54,7 +54,15 @@ Note: If you ever use a regular chat without a Gem, you can still click **Send O
 
 ---
 
-## 6. Troubleshooting
+## 6. Using Local MCP Servers (Optional)
+1. Copy `pc-bridge/mcp-servers.example.json` to `pc-bridge/mcp-servers.json`.
+2. Add your local stdio MCP servers under `"mcpServers"` and remove `"enabled": false` (or set `"enabled": true`).
+3. In the side panel under **MCP Tools**, click **Reload MCP**.
+4. Check **Use in Gemini chat** on the servers you want to enable. Their tools will be included automatically when you start a new chat.
+
+---
+
+## 7. Troubleshooting
 - If `Start-Gemini-on-Duty.bat` says Node.js is not installed: install Node.js LTS from `https://nodejs.org`, then run it again.
 - If the status says **Not connected to Windows**: check that the `Start-Gemini-on-Duty.bat` window is still open.
 - If the status says **Reload gemini.google.com tab**: refresh the Gemini page once.

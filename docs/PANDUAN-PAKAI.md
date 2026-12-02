@@ -55,7 +55,15 @@ Catatan: Jika sewaktu-waktu Anda memakai obrolan biasa (bukan Gem), Anda tetap b
 
 ---
 
-## 6. Jika Ada Kendala
+## 6. Memakai Server MCP Lokal (Opsional)
+1. Salin file `pc-bridge/mcp-servers.example.json` menjadi `pc-bridge/mcp-servers.json`.
+2. Masukkan daftar server MCP lokal Anda di bawah bagian `"mcpServers"`, lalu ubah `"enabled": false` menjadi `"enabled": true` (atau hapus baris tersebut).
+3. Di panel samping bagian **Alat MCP**, klik tombol **Muat Ulang MCP**.
+4. Centang **Pakai di obrolan Gemini** pada server MCP yang ingin dipakai. Daftar alatnya otomatis ikut dikenalkan saat Anda memulai obrolan baru di Gemini.
+
+---
+
+## 7. Jika Ada Kendala
 - Jika muncul pesan Node.js belum terpasang saat membuka `Start-Gemini-on-Duty.bat`: pasang dulu Node.js versi LTS dari `https://nodejs.org`, lalu jalankan ulang.
 - Jika status tertulis **Belum terhubung ke Windows**: periksa apakah jendela `Start-Gemini-on-Duty.bat` masih terbuka atau tertutup.
 - Jika status tertulis **Muat ulang tab gemini.google.com**: tekan tombol muat ulang (refresh) pada halaman Gemini.

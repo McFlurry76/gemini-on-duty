@@ -1,10 +1,16 @@
 # Data pribadi komputer pengguna (jangan pernah diunggah ke GitHub)
 pc-bridge/pairing.json
 pc-bridge/history.json
+pc-bridge/mcp-servers.json
 
 # Catatan perencanaan internal
 RENCANA-BESAR.md
 RANCANGAN-TAHAP-1.md
+RENCANA-BESAR-MCP.md
+RANCANGAN-MCP-TAHAP-1.md
+RANCANGAN-MCP-TAHAP-2.md
+RANCANGAN-MCP-TAHAP-3.md
+RANCANGAN-MCP-TAHAP-4.md
 
 # File sementara dan bawaan sistem
 node_modules/

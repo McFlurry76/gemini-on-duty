@@ -541,6 +541,77 @@ h2 {
   font-size: 0.92rem;
 }
 
+.mcp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcp-item {
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mcp-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.mcp-count {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.mcp-tools-list {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.mcp-error-text {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--err-text);
+}
+
+.mcp-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background-color: var(--bg-subtle);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mcp-check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-bg);
+  cursor: pointer;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn {
     transition: none;

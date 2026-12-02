@@ -35,6 +35,7 @@
   const injectedChats = new Set();
   let autoInjectEnabled = true;
   let activeLang = 'en';
+  let activeMcpServers = [];
   let candidateTimer = null;
   let lastCandidateKey = '';
 
@@ -66,9 +67,10 @@ Jika pengguna hanya mengobrol biasa dan tidak butuh akses komputer, jawab biasa 
   };
 
   if (chrome.storage?.local) {
-    chrome.storage.local.get(['autoInject', 'lang'], (res) => {
+    chrome.storage.local.get(['autoInject', 'lang', 'activeMcpServers'], (res) => {
       if (typeof res?.autoInject === 'boolean') autoInjectEnabled = res.autoInject;
       if (res?.lang === 'id' || res?.lang === 'en') activeLang = res.lang;
+      if (Array.isArray(res?.activeMcpServers)) activeMcpServers = res.activeMcpServers;
     });
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
@@ -77,6 +79,11 @@ Jika pengguna hanya mengobrol biasa dan tidak butuh akses komputer, jawab biasa 
       }
       if (changes.lang && (changes.lang.newValue === 'id' || changes.lang.newValue === 'en')) {
         activeLang = changes.lang.newValue;
+      }
+      if (changes.activeMcpServers) {
+        activeMcpServers = Array.isArray(changes.activeMcpServers.newValue)
+          ? changes.activeMcpServers.newValue
+          : [];
       }
     });
   }
@@ -270,7 +277,9 @@ Jika pengguna hanya mengobrol biasa dan tidak butuh akses komputer, jawab biasa 
     const currentText = (inputEl.value ?? inputEl.innerText ?? inputEl.textContent ?? '').trim();
     if (!currentText || currentText.includes('gemini-pc')) return;
 
-    const rules = AUTO_RULES[activeLang] || AUTO_RULES.en;
+    const baseRules = AUTO_RULES[activeLang] || AUTO_RULES.en;
+    const mcpRules = parser.buildMcpRulesText ? parser.buildMcpRulesText(activeMcpServers, activeLang) : '';
+    const rules = `${baseRules}${mcpRules}`;
     const label = activeLang === 'id' ? 'Permintaan pengguna:' : 'User request:';
     const combined = `${rules}\n\n---\n${label}\n${currentText}`;
     injectedChats.add(chatKey);
