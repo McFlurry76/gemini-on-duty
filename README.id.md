@@ -146,14 +146,57 @@ Pola yang sama berlaku untuk FFmpeg (video), ImageMagick (gambar), Pandoc dan Li
 
 ## Memakai Server MCP Lokal (Opsional)
 
-Anda bisa menyambungkan server MCP lokal apa pun (seperti filesystem, Blender MCP, atau alat buatan sendiri) langsung ke Gemini on Duty tanpa memasang paket tambahan.
+Anda bisa menyambungkan server MCP lokal apa pun (seperti Filesystem, Blender MCP, atau alat MCP buatan sendiri) langsung ke Gemini on Duty tanpa memasang paket tambahan.
 
-1. Salin [`pc-bridge/mcp-servers.example.json`](pc-bridge/mcp-servers.example.json) menjadi `pc-bridge/mcp-servers.json`.
-2. Daftarkan server Anda di bawah `"mcpServers"` dengan format standar (`command`, `args`, serta opsional `env` dan `cwd`). Hapus `"enabled": false` atau ubah menjadi `"enabled": true` pada server yang ingin dinyalakan.
-3. Di panel samping bagian **Alat MCP** (**MCP Tools**), klik **Muat Ulang MCP** (**Reload MCP**).
-4. Centang **Pakai di obrolan Gemini** pada server yang ingin dibawa ke obrolan berikutnya. Hanya server yang dicentang yang dimasukkan ke aturan supaya teks obrolan tetap ringkas.
+### 1. Buat file `pc-bridge/mcp-servers.json`
 
-File `pc-bridge/mcp-servers.json` sudah dikecualikan di `.gitignore` sehingga alamat folder atau kunci pribadi Anda tidak akan ikut terunggah ke GitHub.
+Salin file [`pc-bridge/mcp-servers.example.json`](pc-bridge/mcp-servers.example.json) lalu ubah nama salinannya menjadi `pc-bridge/mcp-servers.json`.
+
+### 2. Masukkan daftar server MCP Anda
+
+Tempelkan daftar server di bawah bagian `"mcpServers"`. Susunannya sama persis dengan format standar di Claude Desktop, Cursor, atau Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\Users\\NamaAnda\\Desktop"
+      ],
+      "enabled": true
+    },
+    "blender": {
+      "command": "uvx",
+      "args": ["blender-mcp"],
+      "enabled": false
+    }
+  }
+}
+```
+
+- Isi `"enabled": true` (atau hapus baris `"enabled"`) untuk server yang ingin dinyalakan.
+- Isi `"enabled": false` jika ingin menyimpan server di daftar tanpa menyalakannya dulu.
+- Bagian tambahan opsional: `"env"` (jika butuh kunci/variabel lingkungan) dan `"cwd"` (folder kerja).
+
+### 3. Muat dan pilih server di panel samping
+
+1. Pastikan **`Start-Gemini-on-Duty.bat`** sedang berjalan.
+2. Di panel samping **Gemini on Duty** bagian **Alat MCP** (**MCP Tools**), klik tombol **Muat Ulang MCP** (**Reload MCP**).
+3. Centang **Pakai di obrolan Gemini** (**Use in Gemini chat**) pada server yang ingin dibawa ke obrolan berikutnya. Hanya server yang dicentang yang dimasukkan ke aturan supaya teks obrolan tetap ringkas.
+
+<p align="center">
+  <img src="assets/step-mcp.png" alt="Bagian Alat MCP di panel samping yang menampilkan server Aktif dan Nonaktif beserta kotak centang Pakai di obrolan Gemini" width="380">
+</p>
+
+### 4. Minta Gemini di obrolan baru
+
+Buka obrolan baru di [gemini.google.com](https://gemini.google.com) lalu minta Gemini memakai alat tersebut (misalnya: *"Cek adegan di Blender saya"*). Saat Gemini memanggil alat MCP, kartu persetujuan akan menampilkan nama server, nama alat, dan parameternya agar Anda bisa menekan **Allow and Run**, **Always Allow**, atau **Reject**.
+
+> [!NOTE]
+> File `pc-bridge/mcp-servers.json` sudah dikecualikan di `.gitignore`, sehingga alamat folder atau kunci pribadi Anda tidak akan pernah ikut terunggah ke GitHub. Jika ada server yang berstatus **Gagal** (**Failed**), baca pesan error di bawah namanya untuk memastikan program perintahnya (`npx`, `uvx`, `node`, atau `python`) sudah terpasang di Windows.
 
 ---
 

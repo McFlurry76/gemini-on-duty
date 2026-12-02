@@ -146,14 +146,57 @@ The same pattern works for FFmpeg (video), ImageMagick (images), Pandoc and Libr
 
 ## Using Local MCP Servers (Optional)
 
-You can connect any local stdio MCP server (such as filesystem, Blender MCP, or your own tools) directly to Gemini on Duty without installing extra packages.
+You can connect any local stdio MCP server (such as Filesystem, Blender MCP, or your own MCP tools) directly to Gemini on Duty with no extra packages to install.
 
-1. Copy [`pc-bridge/mcp-servers.example.json`](pc-bridge/mcp-servers.example.json) to `pc-bridge/mcp-servers.json`.
-2. Add your servers under `"mcpServers"` using the standard format (`command`, `args`, optional `env` and `cwd`). Remove `"enabled": false` or set `"enabled": true` for servers you want active.
-3. In the side panel under **MCP Tools**, click **Reload MCP**.
-4. Tick **Use in Gemini chat** on the servers you want in your next chat. Only checked servers are included in the rules so the chat prompt stays short.
+### 1. Create `pc-bridge/mcp-servers.json`
 
-`pc-bridge/mcp-servers.json` is listed in `.gitignore` so your private paths or tokens are never uploaded to GitHub.
+Copy [`pc-bridge/mcp-servers.example.json`](pc-bridge/mcp-servers.example.json) and rename the copy to `pc-bridge/mcp-servers.json`.
+
+### 2. Add your MCP servers
+
+Paste your server entries under `"mcpServers"`. It uses the same standard format as Claude Desktop, Cursor, or Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "C:\\Users\\YourName\\Desktop"
+      ],
+      "enabled": true
+    },
+    "blender": {
+      "command": "uvx",
+      "args": ["blender-mcp"],
+      "enabled": false
+    }
+  }
+}
+```
+
+- Set `"enabled": true` (or remove `"enabled"`) for servers you want Gemini on Duty to start.
+- Set `"enabled": false` to keep a server in the list without starting it.
+- Optional fields: `"env"` (for environment variables) and `"cwd"` (working directory).
+
+### 3. Load and pick servers in the side panel
+
+1. Make sure **`Start-Gemini-on-Duty.bat`** is running.
+2. In the **Gemini on Duty** side panel under **MCP Tools**, click **Reload MCP**.
+3. Tick **Use in Gemini chat** on the servers you want in your next chat. Only checked servers are included in the rules so the chat prompt stays short.
+
+<p align="center">
+  <img src="assets/step-mcp.png" alt="MCP Tools section in the side panel showing Active and Disabled servers with the Use in Gemini chat checkbox" width="380">
+</p>
+
+### 4. Ask Gemini in a new chat
+
+Open a new chat on [gemini.google.com](https://gemini.google.com) and ask Gemini to use the tool (for example: *"Check my Blender scene"*). When Gemini calls an MCP tool, an approval card shows the server name, tool name, and arguments so you can click **Allow and Run**, **Always Allow**, or **Reject**.
+
+> [!NOTE]
+> `pc-bridge/mcp-servers.json` is listed in `.gitignore`, so your private paths or tokens are never uploaded to GitHub. If a server shows **Failed**, check the error message under its name to verify that its command (`npx`, `uvx`, `node`, `python`) is installed on Windows.
 
 ---
 
