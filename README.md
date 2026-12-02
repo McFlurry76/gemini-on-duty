@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <strong>English</strong> &nbsp;|&nbsp; <a href="README.id.md">Bahasa Indonesia</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/version-0.3.0-1E40AF?style=for-the-badge" alt="Version 0.3.0">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 18 or newer">
@@ -268,6 +272,7 @@ More detail: [SECURITY-RULES.md](SECURITY-RULES.md)
 
 ## More guides
 
+- [README.id.md](README.id.md): halaman utama dalam Bahasa Indonesia
 - [USER-GUIDE.md](USER-GUIDE.md): the same setup in plain text
-- [docs/PANDUAN-PAKAI.md](docs/PANDUAN-PAKAI.md): panduan dalam Bahasa Indonesia
+- [docs/PANDUAN-PAKAI.md](docs/PANDUAN-PAKAI.md): panduan ringkas dalam Bahasa Indonesia
 - [gemini-skill/SKILL.md](gemini-skill/SKILL.md): the Gemini skill file
